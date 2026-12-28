@@ -14,6 +14,7 @@ import argparse
 import json
 import re
 import subprocess
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -27,6 +28,7 @@ from main import app
 
 HERE = Path(__file__).parent
 RESULTS = HERE / "results"
+quota_reached = threading.Event()
 
 
 def find_samples(only: list[str]) -> list[Path]:
@@ -37,11 +39,20 @@ def find_samples(only: list[str]) -> list[Path]:
     return [p for p in pdfs if p.name not in unlabeled and (not only or any(o in p.stem for o in only))]
 
 
+class QuotaReached(Exception):
+    """The live site may share this key, so don't keep trying."""
+
+
 def upload(client: TestClient, pdf: Path) -> dict:
+    if quota_reached.is_set():
+        raise QuotaReached
     started = time.time()
-    for wait in (10, 30, 60, None):
+    for wait in (10, 30, None):
         r = client.post("/upload-syllabus/", files={"file": (pdf.name, pdf.read_bytes(), "application/pdf")})
-        busy = r.status_code == 502 and re.search(r"\b(429|503)\b", r.text)
+        if r.status_code == 502 and re.search(r"\b429\b", r.text):
+            quota_reached.set()
+            raise QuotaReached(r.text[:300])
+        busy = r.status_code == 502 and re.search(r"\b503\b", r.text)
         if not busy or wait is None:
             break
         time.sleep(wait)
@@ -90,7 +101,13 @@ def main() -> None:
     app.dependency_overrides[get_verified_token] = lambda: "eval"
     client = TestClient(app)
     with ThreadPoolExecutor(args.workers) as pool:
-        results = list(pool.map(lambda pdf: upload(client, pdf), samples * args.runs))
+        jobs = [pool.submit(upload, client, pdf) for pdf in samples * args.runs]
+    results = [j.result() for j in jobs if not j.exception()]
+    for j in jobs:
+        if j.exception() and not isinstance(j.exception(), QuotaReached):
+            raise j.exception()
+    if quota_reached.is_set():
+        print(f"STOPPED: Gemini's quota ran out. Only {len(results)} of {len(jobs)} uploads are scored below.")
 
     RESULTS.mkdir(exist_ok=True)
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HERE, capture_output=True, text=True).stdout.strip()

@@ -1,0 +1,59 @@
+{
+  "class_name": "Ethics of Technology",
+  "class_code": "PHIL 187",
+  "semester": "Summer 2027",
+  "location": "Online",
+  "meetings": [
+    {
+      "days": [
+        "Mon",
+        "Tue",
+        "Thu"
+      ],
+      "start": "13:00",
+      "end": "15:10"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Reading Journal",
+      "weight": 20
+    },
+    {
+      "category": "Oral Presentation",
+      "weight": 30
+    },
+    {
+      "category": "Midterm Paper",
+      "weight": 20
+    },
+    {
+      "category": "Final Paper",
+      "weight": 30
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Midterm Paper",
+      "due_date": "2027-06-11",
+      "category": "Midterm Paper"
+    },
+    {
+      "title": "Final Paper",
+      "due_date": "2027-06-29",
+      "category": "Final Paper"
+    },
+    {
+      "title": "Oral Presentation",
+      "due_date": null,
+      "category": "Oral Presentation"
+    },
+    {
+      "title": "Reading Journal",
+      "due_date": null,
+      "category": "Reading Journal"
+    }
+  ],
+  "office_hours": [],
+  "optional_assignments": []
+}

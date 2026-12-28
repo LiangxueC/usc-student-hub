@@ -1,7 +1,7 @@
 """Build the made-up syllabi in samples/, each a PDF plus a JSON answer key.
 
 The PDFs are committed, so you only need this to change or add samples.
-From backend/:  python -m eval.make_samples   (needs Chrome; set CHROME_PATH if it isn't found)
+From backend/:  python -m eval.make_samples [name ...]   (needs Chrome; set CHROME_PATH if it isn't found)
 
 Each sample targets one thing real syllabi do. The PDF text and the answer key
 are built from the same values, so they can't disagree.
@@ -10,6 +10,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
@@ -211,7 +212,64 @@ def scanned():
                      weights, [item(t, d, c) for t, d, c in plan], [hours("Friday", "10:00", "11:30")])
 
 
-BUILDERS = [schedule_table, week_numbers, several_sections, prose_only, points_based, readings, long_document, scanned]
+def day_grid():
+    """A calendar grid: a row per week, a column per class day, deadlines inside the cells. Held out."""
+    notes = {(3, "Wed"): ("Lab 1", "Labs"), (5, "Mon"): ("Lab 2", "Labs"), (6, "Fri"): ("Prelim 1", "Prelims"),
+             (8, "Wed"): ("Lab 3", "Labs"), (11, "Fri"): ("Prelim 2", "Prelims"), (13, "Mon"): ("Lab 4", "Labs")}
+    rows, items = [], []
+    for w in range(1, 15):
+        first, last = day(FALL, w, "Mon"), day(FALL, w, "Fri")
+        cells = [f"{w}<br>{first:%b} {first.day}-{last:%b} {last.day}"]
+        for d in ("Mon", "Wed", "Fri"):
+            cell = f"Ch. {w}.{len(cells)}"
+            if (w, d) in notes:
+                t, c = notes[w, d]
+                cell += f"<br><b>{t}{' due' if c == 'Labs' else ' in class'}</b>"
+                items.append(item(t, day(FALL, w, d), c))
+            cells.append(cell)
+        rows.append(cells)
+    weights = [("Labs", 45), ("Prelims", 40), ("iClicker", 15)]
+    html = f"""<h1>EE 189L Signals in Practice</h1><p>FALL 2026 / MWF 1:00-1:50 PM / VHE 210</p><p>Student hours: Th 4-5:30p, EEB 105</p>
+    <p>Grade = {" + ".join(f"{w}% {c}" for c, w in weights)}. There is no final exam.</p>{table(["Week", "Monday", "Wednesday", "Friday"], rows)}"""
+    return html, key("Signals in Practice", "EE 189L", "Fall 2026", "VHE 210", [meeting("Mon/Wed/Fri", "13:00", "13:50")],
+                     weights, items, [hours("Thursday", "16:00", "17:30")])
+
+
+def split_table():
+    """An assignment list that runs over a page break, with assigned and due dates and clock times. Held out."""
+    names = ["Tidy Data", "Joins", "Plots", "Regression", "Trees", "Clustering", "Text", "Maps"]
+    rows, items = [], []
+    for i, n in enumerate(names):
+        assigned = date(2027, 1, 19) + timedelta(weeks=i)
+        due = assigned + timedelta(days=9)
+        rows.append([f"Notebook {i + 1}: {n}", f"{assigned:%b}. {assigned.day}", f"{due:%b}. {due.day}, 11:59pm"])
+        items.append(item(f"Notebook {i + 1}: {n}", due, "Notebooks"))
+    for t, assigned, due in [("Project proposal", date(2027, 3, 23), date(2027, 4, 1)), ("Project report", date(2027, 4, 1), date(2027, 4, 29))]:
+        rows.append([t, f"{assigned:%b}. {assigned.day}", f"{due:%b}. {due.day}, 5pm"])
+        items.append(item(t, due, "Project"))
+    weights = [("Notebooks", 60), ("Project", 40)]
+    html = f"""<h1>DSCI 188 Practical Data Analysis</h1><p>Spring 2027<br>Tues &amp; Thurs, 8:00-9:20 a.m., DMC 156<br>Office hours Wed. 10-11 a.m., GCS 302</p>
+    <p>Notebooks are worth 60% in total and the project 40%.</p><div style='height:560pt'></div>
+    {table(["Assignment", "Assigned", "Due"], rows)}"""
+    return html, key("Practical Data Analysis", "DSCI 188", "Spring 2027", "DMC 156", [meeting("Tue/Thu", "8:00", "9:20")],
+                     weights, items, [hours("Wednesday", "10:00", "11:00")])
+
+
+def undecided_dates():
+    """Some deadlines aren't set yet, so the right answer for them is no date. Held out."""
+    weights = [("Reading Journal", 20), ("Oral Presentation", 30), ("Midterm Paper", 20), ("Final Paper", 30)]
+    d = [date(2027, 6, 11), date(2027, 6, 29)]
+    html = f"""<h1>PHIL 187: Ethics of Technology</h1><p>Summer 2027, online. Mondays, Tuesdays and Thursdays, 1:00 pm to 3:10 pm. No set office hours: email me.</p>
+    <h2>Requirements</h2><p>Midterm Paper (20%): {md(d[0])}<br>Final Paper (30%): {md(d[1])}<br>Oral Presentation (30%): you will sign up for a date in the first week<br>
+    Reading Journal (20%): kept throughout the course and collected once, on a day to be announced</p><p>Holiday: no class on {md(date(2027, 5, 31))}.</p>"""
+    items = [item("Midterm Paper", d[0], "Midterm Paper"), item("Final Paper", d[1], "Final Paper"),
+             item("Oral Presentation", None, "Oral Presentation"), item("Reading Journal", None, "Reading Journal")]
+    return html, key("Ethics of Technology", "PHIL 187", "Summer 2027", "Online", [meeting("Mon/Tue/Thu", "13:00", "15:10")],
+                     weights, items, [])
+
+
+BUILDERS = [schedule_table, week_numbers, several_sections, prose_only, points_based, readings, long_document, scanned,
+            day_grid, split_table, undecided_dates]
 
 
 def print_pdf(html: str, out: Path) -> None:
@@ -246,5 +304,6 @@ def build(builder) -> None:
 if __name__ == "__main__":
     SAMPLES.mkdir(exist_ok=True)
     with ThreadPoolExecutor(3) as pool:
-        list(pool.map(build, BUILDERS))
-    print(f"Wrote {len(BUILDERS)} samples to {SAMPLES}")
+        chosen = [b for b in BUILDERS if not sys.argv[1:] or b.__name__ in sys.argv[1:]]
+        list(pool.map(build, chosen))
+    print(f"Wrote {len(chosen)} samples to {SAMPLES}")

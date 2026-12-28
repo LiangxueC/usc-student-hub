@@ -30,11 +30,11 @@ def similar(a, b) -> float:
 
 
 def pair_up(expected: list, found: list, name: str) -> list[tuple[dict, dict]]:
-    """Match items one to one by name, best matches first."""
-    scores = sorted(((similar(e[name], f.get(name)), -i, -j) for i, e in enumerate(expected) for j, f in enumerate(found)),
+    """Match items one to one by name, best matches first. If a title came back twice, prefer the copy with the right date."""
+    scores = sorted(((similar(e[name], f.get(name)), e.get("due_date") == f.get("due_date"), -i, -j) for i, e in enumerate(expected) for j, f in enumerate(found)),
                     reverse=True)
     pairs, used_e, used_f = [], set(), set()
-    for s, i, j in scores:
+    for s, _, i, j in scores:
         if s >= 0.6 and i not in used_e and j not in used_f:
             used_e.add(i)
             used_f.add(j)
