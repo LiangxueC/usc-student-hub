@@ -1,0 +1,71 @@
+{
+  "class_name": "Signals in Practice",
+  "class_code": "EE 189L",
+  "semester": "Fall 2026",
+  "location": "VHE 210",
+  "meetings": [
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "start": "13:00",
+      "end": "13:50"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Labs",
+      "weight": 45
+    },
+    {
+      "category": "Prelims",
+      "weight": 40
+    },
+    {
+      "category": "iClicker",
+      "weight": 15
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Lab 1",
+      "due_date": "2026-09-09",
+      "category": "Labs"
+    },
+    {
+      "title": "Lab 2",
+      "due_date": "2026-09-21",
+      "category": "Labs"
+    },
+    {
+      "title": "Prelim 1",
+      "due_date": "2026-10-02",
+      "category": "Prelims"
+    },
+    {
+      "title": "Lab 3",
+      "due_date": "2026-10-14",
+      "category": "Labs"
+    },
+    {
+      "title": "Prelim 2",
+      "due_date": "2026-11-06",
+      "category": "Prelims"
+    },
+    {
+      "title": "Lab 4",
+      "due_date": "2026-11-16",
+      "category": "Labs"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Thursday",
+      "start": "16:00",
+      "end": "17:30"
+    }
+  ],
+  "optional_assignments": []
+}

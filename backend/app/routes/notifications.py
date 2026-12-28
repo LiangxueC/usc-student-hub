@@ -7,7 +7,7 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 
 @router.get("/")
-async def list_notifications(token: str = Depends(get_token)):
+def list_notifications(token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     return (
@@ -22,7 +22,7 @@ async def list_notifications(token: str = Depends(get_token)):
 
 
 @router.patch("/{notif_id}/read")
-async def mark_read(notif_id: str, token: str = Depends(get_token)):
+def mark_read(notif_id: str, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     sb.table("notifications").update({"is_read": True}).eq("id", notif_id).eq("user_id", user_id).execute()
@@ -30,7 +30,7 @@ async def mark_read(notif_id: str, token: str = Depends(get_token)):
 
 
 @router.post("/mark-all-read")
-async def mark_all_read(token: str = Depends(get_token)):
+def mark_all_read(token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     sb.table("notifications").update({"is_read": True}).eq("user_id", user_id).eq("is_read", False).execute()

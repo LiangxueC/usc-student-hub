@@ -16,7 +16,7 @@ class CustomEventCreate(BaseModel):
 
 
 @router.get("/")
-async def list_custom_events(token: str = Depends(get_token)):
+def list_custom_events(token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     return (
@@ -30,7 +30,7 @@ async def list_custom_events(token: str = Depends(get_token)):
 
 
 @router.post("/")
-async def create_custom_event(body: CustomEventCreate, token: str = Depends(get_token)):
+def create_custom_event(body: CustomEventCreate, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     return (
@@ -49,7 +49,7 @@ async def create_custom_event(body: CustomEventCreate, token: str = Depends(get_
 
 
 @router.delete("/{event_id}")
-async def delete_custom_event(event_id: str, token: str = Depends(get_token)):
+def delete_custom_event(event_id: str, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     sb.table("custom_events").delete().eq("id", event_id).eq("user_id", user_id).execute()

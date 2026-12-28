@@ -1,0 +1,86 @@
+{
+  "class_name": "Practical Data Analysis",
+  "class_code": "DSCI 188",
+  "semester": "Spring 2027",
+  "location": "DMC 156",
+  "meetings": [
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "start": "8:00",
+      "end": "9:20"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Notebooks",
+      "weight": 60
+    },
+    {
+      "category": "Project",
+      "weight": 40
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Notebook 1: Tidy Data",
+      "due_date": "2027-01-28",
+      "category": "Notebooks"
+    },
+    {
+      "title": "Notebook 2: Joins",
+      "due_date": "2027-02-04",
+      "category": "Notebooks"
+    },
+    {
+      "title": "Notebook 3: Plots",
+      "due_date": "2027-02-11",
+      "category": "Notebooks"
+    },
+    {
+      "title": "Notebook 4: Regression",
+      "due_date": "2027-02-18",
+      "category": "Notebooks"
+    },
+    {
+      "title": "Notebook 5: Trees",
+      "due_date": "2027-02-25",
+      "category": "Notebooks"
+    },
+    {
+      "title": "Notebook 6: Clustering",
+      "due_date": "2027-03-04",
+      "category": "Notebooks"
+    },
+    {
+      "title": "Notebook 7: Text",
+      "due_date": "2027-03-11",
+      "category": "Notebooks"
+    },
+    {
+      "title": "Notebook 8: Maps",
+      "due_date": "2027-03-18",
+      "category": "Notebooks"
+    },
+    {
+      "title": "Project proposal",
+      "due_date": "2027-04-01",
+      "category": "Project"
+    },
+    {
+      "title": "Project report",
+      "due_date": "2027-04-29",
+      "category": "Project"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Wednesday",
+      "start": "10:00",
+      "end": "11:00"
+    }
+  ],
+  "optional_assignments": []
+}

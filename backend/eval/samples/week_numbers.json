@@ -1,0 +1,95 @@
+{
+  "class_name": "Linear Methods",
+  "class_code": "MATH 198",
+  "semester": "Spring 2027",
+  "location": "KAP 144",
+  "meetings": [
+    {
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "start": "10:00",
+      "end": "10:50"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Problem Sets",
+      "weight": 35
+    },
+    {
+      "category": "Quizzes",
+      "weight": 15
+    },
+    {
+      "category": "Midterm",
+      "weight": 20
+    },
+    {
+      "category": "Final Exam",
+      "weight": 30
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Problem Set 1",
+      "due_date": "2027-01-22",
+      "category": "Problem Sets"
+    },
+    {
+      "title": "Problem Set 2",
+      "due_date": "2027-02-05",
+      "category": "Problem Sets"
+    },
+    {
+      "title": "Quiz 1",
+      "due_date": "2027-02-10",
+      "category": "Quizzes"
+    },
+    {
+      "title": "Problem Set 3",
+      "due_date": "2027-02-26",
+      "category": "Problem Sets"
+    },
+    {
+      "title": "Midterm",
+      "due_date": "2027-03-01",
+      "category": "Midterm"
+    },
+    {
+      "title": "Problem Set 4",
+      "due_date": "2027-03-19",
+      "category": "Problem Sets"
+    },
+    {
+      "title": "Quiz 2",
+      "due_date": "2027-03-24",
+      "category": "Quizzes"
+    },
+    {
+      "title": "Problem Set 5",
+      "due_date": "2027-04-05",
+      "category": "Problem Sets"
+    },
+    {
+      "title": "Final Exam",
+      "due_date": "2027-05-05",
+      "category": "Final Exam"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Monday",
+      "start": "14:00",
+      "end": "15:30"
+    },
+    {
+      "day": "Thursday",
+      "start": "11:00",
+      "end": "12:00"
+    }
+  ],
+  "optional_assignments": []
+}

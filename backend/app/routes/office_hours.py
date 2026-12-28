@@ -15,13 +15,13 @@ class OfficeHoursCreate(BaseModel):
 
 
 @router.get("/")
-async def list_office_hours(token: str = Depends(get_token)):
+def list_office_hours(token: str = Depends(get_token)):
     sb = get_supabase(token)
     return sb.table("office_hours").select("*, classes(name)").order("created_at").execute().data
 
 
 @router.post("/")
-async def create_office_hours(body: OfficeHoursCreate, token: str = Depends(get_token)):
+def create_office_hours(body: OfficeHoursCreate, token: str = Depends(get_token)):
     sb = get_supabase(token)
     user_id = get_user_id(token)
     result = sb.table("office_hours").insert({
@@ -36,7 +36,7 @@ async def create_office_hours(body: OfficeHoursCreate, token: str = Depends(get_
 
 
 @router.delete("/{oh_id}")
-async def delete_office_hours(oh_id: str, token: str = Depends(get_token)):
+def delete_office_hours(oh_id: str, token: str = Depends(get_token)):
     sb = get_supabase(token)
     sb.table("office_hours").delete().eq("id", oh_id).execute()
     return {"ok": True}

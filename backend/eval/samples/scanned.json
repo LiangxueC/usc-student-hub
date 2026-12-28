@@ -1,0 +1,70 @@
+{
+  "class_name": "Waves and Optics",
+  "class_code": "PHYS 191",
+  "semester": "Spring 2027",
+  "location": "SLH 200",
+  "meetings": [
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "start": "9:30",
+      "end": "10:50"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Homework",
+      "weight": 40
+    },
+    {
+      "category": "Midterm",
+      "weight": 25
+    },
+    {
+      "category": "Final",
+      "weight": 35
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Homework 1",
+      "due_date": "2027-01-29",
+      "category": "Homework"
+    },
+    {
+      "title": "Homework 2",
+      "due_date": "2027-02-12",
+      "category": "Homework"
+    },
+    {
+      "title": "Midterm",
+      "due_date": "2027-03-02",
+      "category": "Midterm"
+    },
+    {
+      "title": "Homework 3",
+      "due_date": "2027-03-26",
+      "category": "Homework"
+    },
+    {
+      "title": "Homework 4",
+      "due_date": "2027-04-16",
+      "category": "Homework"
+    },
+    {
+      "title": "Final Exam",
+      "due_date": "2027-05-10",
+      "category": "Final"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Friday",
+      "start": "10:00",
+      "end": "11:30"
+    }
+  ],
+  "optional_assignments": []
+}

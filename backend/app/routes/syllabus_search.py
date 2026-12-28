@@ -15,7 +15,7 @@ class PublicSyllabusCreate(BaseModel):
 
 
 @router.get("/")
-async def search_syllabi(q: str = "", token: str = Depends(get_token)):
+def search_syllabi(q: str = "", token: str = Depends(get_token)):
     q = q.strip()[:100]
     if not q:
         return []
@@ -38,7 +38,7 @@ async def search_syllabi(q: str = "", token: str = Depends(get_token)):
 
 
 @router.post("/")
-async def save_public_syllabus(body: PublicSyllabusCreate, token: str = Depends(get_token)):
+def save_public_syllabus(body: PublicSyllabusCreate, token: str = Depends(get_token)):
     sb = get_supabase(token)
     user_id = get_user_id(token)
     try:

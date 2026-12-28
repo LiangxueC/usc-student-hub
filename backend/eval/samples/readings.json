@@ -1,0 +1,57 @@
+{
+  "class_name": "Ancient Voices",
+  "class_code": "CLAS 193",
+  "semester": "Spring 2027",
+  "location": "VKC 100",
+  "meetings": [
+    {
+      "days": [
+        "Wed"
+      ],
+      "start": "14:00",
+      "end": "16:50"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Papers",
+      "weight": 30
+    },
+    {
+      "category": "Midterm",
+      "weight": 25
+    },
+    {
+      "category": "Term Paper",
+      "weight": 35
+    },
+    {
+      "category": "Attendance",
+      "weight": 10
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Response Paper 1",
+      "due_date": "2027-02-03",
+      "category": "Papers"
+    },
+    {
+      "title": "Midterm Exam",
+      "due_date": "2027-02-24",
+      "category": "Midterm"
+    },
+    {
+      "title": "Response Paper 2",
+      "due_date": "2027-03-10",
+      "category": "Papers"
+    },
+    {
+      "title": "Term Paper",
+      "due_date": "2027-03-31",
+      "category": "Term Paper"
+    }
+  ],
+  "office_hours": [],
+  "optional_assignments": []
+}

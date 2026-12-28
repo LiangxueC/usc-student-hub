@@ -22,14 +22,14 @@ class AssignmentUpdate(BaseModel):
 
 
 @router.get("/")
-async def list_assignments(token: str = Depends(get_token)):
+def list_assignments(token: str = Depends(get_token)):
     sb = get_supabase(token)
     result = sb.table("assignments").select(SELECT).order("due_date", desc=False).execute()
     return result.data
 
 
 @router.post("/")
-async def create_assignment(body: AssignmentCreate, token: str = Depends(get_token)):
+def create_assignment(body: AssignmentCreate, token: str = Depends(get_token)):
     sb = get_supabase(token)
     user_id = get_user_id(token)
     inserted = sb.table("assignments").insert({
@@ -45,7 +45,7 @@ async def create_assignment(body: AssignmentCreate, token: str = Depends(get_tok
 
 
 @router.patch("/{assignment_id}")
-async def update_assignment(
+def update_assignment(
     assignment_id: str, body: AssignmentUpdate, token: str = Depends(get_token)
 ):
     sb = get_supabase(token)
@@ -56,7 +56,7 @@ async def update_assignment(
 
 
 @router.delete("/{assignment_id}")
-async def delete_assignment(assignment_id: str, token: str = Depends(get_token)):
+def delete_assignment(assignment_id: str, token: str = Depends(get_token)):
     sb = get_supabase(token)
     sb.table("assignments").delete().eq("id", assignment_id).execute()
     return {"ok": True}

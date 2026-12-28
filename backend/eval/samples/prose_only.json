@@ -1,0 +1,68 @@
+{
+  "class_name": "Writing the City",
+  "class_code": "WRIT 195",
+  "semester": "Spring 2027",
+  "location": "THH 212",
+  "meetings": [
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "start": "15:30",
+      "end": "16:50"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Neighborhood Profile",
+      "weight": 15
+    },
+    {
+      "category": "Archive Analysis",
+      "weight": 20
+    },
+    {
+      "category": "Research Essay",
+      "weight": 30
+    },
+    {
+      "category": "Final Portfolio",
+      "weight": 25
+    },
+    {
+      "category": "Participation",
+      "weight": 10
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Neighborhood Profile",
+      "due_date": "2027-02-05",
+      "category": "Neighborhood Profile"
+    },
+    {
+      "title": "Archive Analysis",
+      "due_date": "2027-03-05",
+      "category": "Archive Analysis"
+    },
+    {
+      "title": "Research Essay",
+      "due_date": "2027-04-02",
+      "category": "Research Essay"
+    },
+    {
+      "title": "Final Portfolio",
+      "due_date": "2027-05-07",
+      "category": "Final Portfolio"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Monday",
+      "start": "12:00",
+      "end": "13:30"
+    }
+  ],
+  "optional_assignments": []
+}

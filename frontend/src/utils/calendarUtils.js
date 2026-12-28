@@ -87,6 +87,12 @@ export function parseMeetingTimesStr(str) {
   const startTime = parseTime(startTimeStr, endAmPm);
   if (!startTime || !endTime) return null;
 
+  // "11:00-12:20pm" crosses noon: the start inherited "pm" but means 11:00 AM
+  const startHasAmPm = /[ap]m/i.test(startTimeStr);
+  const startsAfterEnd =
+    startTime.hours * 60 + startTime.minutes > endTime.hours * 60 + endTime.minutes;
+  if (!startHasAmPm && endAmPm === "pm" && startsAfterEnd) startTime.hours -= 12;
+
   return {
     days,
     startHour: startTime.hours,
@@ -94,6 +100,11 @@ export function parseMeetingTimesStr(str) {
     endHour:   endTime.hours,
     endMin:    endTime.minutes,
   };
+}
+
+// "Mon/Wed 12:00-1:50pm; Fri 9:00-9:50am" → one entry per part that can be read
+export function parseAllMeetingTimes(str) {
+  return (str ?? "").split(";").map(parseMeetingTimesStr).filter(Boolean);
 }
 
 function isoToDate(iso) {
@@ -157,31 +168,29 @@ export function buildAllEvents(classes, assignments, todos, colorMap, officeHour
 
   for (const cls of classes) {
     const color = colorMap[cls.id];
-    const parsed = parseMeetingTimesStr(cls.meeting_times);
-    if (!parsed) continue;
-    const { days, startHour, startMin, endHour, endMin } = parsed;
+    for (const { days, startHour, startMin, endHour, endMin } of parseAllMeetingTimes(cls.meeting_times)) {
+      for (let week = 0; week < WEEK_COUNT; week++) {
+        for (const dow of days) {
+          const base = new Date(weekStart);
+          base.setDate(weekStart.getDate() + week * 7 + dow);
 
-    for (let week = 0; week < WEEK_COUNT; week++) {
-      for (const dow of days) {
-        const base = new Date(weekStart);
-        base.setDate(weekStart.getDate() + week * 7 + dow);
+          const start = new Date(base);
+          start.setHours(startHour, startMin, 0, 0);
+          const end = new Date(base);
+          end.setHours(endHour, endMin, 0, 0);
 
-        const start = new Date(base);
-        start.setHours(startHour, startMin, 0, 0);
-        const end = new Date(base);
-        end.setHours(endHour, endMin, 0, 0);
-
-        events.push({
-          id: `class-${cls.id}-w${week}-d${dow}`,
-          eventKey: `class_${cls.id}`,
-          title: cls.name,
-          start,
-          end,
-          allDay: false,
-          type: "class",
-          color,
-          resource: cls,
-        });
+          events.push({
+            id: `class-${cls.id}-w${week}-d${dow}-${startHour}${startMin}`,
+            eventKey: `class_${cls.id}`,
+            title: cls.name,
+            start,
+            end,
+            allDay: false,
+            type: "class",
+            color,
+            resource: cls,
+          });
+        }
       }
     }
   }

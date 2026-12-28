@@ -4,6 +4,7 @@ import string
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from app.dependencies import get_token, get_user_id, get_user_email
@@ -70,7 +71,7 @@ class GroupCreate(BaseModel):
 
 
 @router.post("/")
-async def create_group(body: GroupCreate, token: str = Depends(get_token)):
+def create_group(body: GroupCreate, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     email   = get_user_email(token)
     sb      = get_supabase(token)
@@ -96,7 +97,7 @@ class JoinBody(BaseModel):
 
 
 @router.post("/join")
-async def join_group(body: JoinBody, token: str = Depends(get_token)):
+def join_group(body: JoinBody, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     email   = get_user_email(token)
     sb      = get_supabase(token)
@@ -132,7 +133,7 @@ async def join_group(body: JoinBody, token: str = Depends(get_token)):
 
 
 @router.get("/")
-async def list_groups(token: str = Depends(get_token)):
+def list_groups(token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     # Query through group_members so RLS scopes to only groups this user has joined.
@@ -150,7 +151,7 @@ async def list_groups(token: str = Depends(get_token)):
 
 
 @router.get("/{group_id}/members")
-async def list_members(group_id: str, token: str = Depends(get_token)):
+def list_members(group_id: str, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     _assert_member(sb, group_id, user_id)
@@ -165,7 +166,7 @@ async def list_members(group_id: str, token: str = Depends(get_token)):
 
 
 @router.delete("/{group_id}")
-async def delete_group(group_id: str, token: str = Depends(get_token)):
+def delete_group(group_id: str, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
 
@@ -195,7 +196,7 @@ class TodoUpdate(BaseModel):
 
 
 @router.get("/{group_id}/todos")
-async def list_todos(group_id: str, token: str = Depends(get_token)):
+def list_todos(group_id: str, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     _assert_member(sb, group_id, user_id)
@@ -210,7 +211,7 @@ async def list_todos(group_id: str, token: str = Depends(get_token)):
 
 
 @router.post("/{group_id}/todos")
-async def create_todo(group_id: str, body: TodoCreate, token: str = Depends(get_token)):
+def create_todo(group_id: str, body: TodoCreate, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     _assert_member(sb, group_id, user_id)
@@ -228,7 +229,7 @@ async def create_todo(group_id: str, body: TodoCreate, token: str = Depends(get_
 
 
 @router.patch("/{group_id}/todos/{todo_id}")
-async def update_todo(
+def update_todo(
     group_id: str, todo_id: str, body: TodoUpdate, token: str = Depends(get_token)
 ):
     user_id = get_user_id(token)
@@ -258,7 +259,7 @@ async def update_todo(
 
 
 @router.delete("/{group_id}/todos/{todo_id}")
-async def delete_todo(group_id: str, todo_id: str, token: str = Depends(get_token)):
+def delete_todo(group_id: str, todo_id: str, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
 
@@ -288,7 +289,7 @@ class MessageCreate(BaseModel):
 
 
 @router.get("/{group_id}/messages")
-async def list_messages(group_id: str, token: str = Depends(get_token)):
+def list_messages(group_id: str, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     _assert_member(sb, group_id, user_id)
@@ -304,7 +305,7 @@ async def list_messages(group_id: str, token: str = Depends(get_token)):
 
 
 @router.post("/{group_id}/messages")
-async def post_message(group_id: str, body: MessageCreate, token: str = Depends(get_token)):
+def post_message(group_id: str, body: MessageCreate, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     email   = get_user_email(token)
     sb = get_supabase(token)
@@ -336,8 +337,8 @@ async def group_ws(
     try:
         user_id = get_user_id(token)
         email   = get_user_email(token)
-        sb      = get_supabase(token)
-        _assert_member(sb, group_id, user_id)
+        sb      = await run_in_threadpool(get_supabase, token)
+        await run_in_threadpool(_assert_member, sb, group_id, user_id)
     except HTTPException:
         await websocket.close(code=4003)
         return
@@ -357,13 +358,14 @@ async def group_ws(
 
             # Persist to DB
             try:
-                sb.table("group_messages").insert({
+                insert = sb.table("group_messages").insert({
                     "group_id": group_id,
                     "user_id": user_id,
                     "email": email,
                     "content": content,
                     "created_at": now_iso,
-                }).execute()
+                })
+                await run_in_threadpool(insert.execute)
             except Exception:
                 pass
 
@@ -394,7 +396,7 @@ class AvailBlock(BaseModel):
 
 
 @router.get("/{group_id}/availability")
-async def list_availability(group_id: str, token: str = Depends(get_token)):
+def list_availability(group_id: str, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     _assert_member(sb, group_id, user_id)
@@ -410,7 +412,7 @@ async def list_availability(group_id: str, token: str = Depends(get_token)):
 
 
 @router.post("/{group_id}/availability")
-async def create_availability(group_id: str, body: AvailBlock, token: str = Depends(get_token)):
+def create_availability(group_id: str, body: AvailBlock, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     _assert_member(sb, group_id, user_id)
@@ -429,7 +431,7 @@ async def create_availability(group_id: str, body: AvailBlock, token: str = Depe
 
 
 @router.delete("/{group_id}/availability/{block_id}")
-async def delete_availability(
+def delete_availability(
     group_id: str, block_id: str, token: str = Depends(get_token)
 ):
     user_id = get_user_id(token)

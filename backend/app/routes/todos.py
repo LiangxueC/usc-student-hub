@@ -16,7 +16,7 @@ class TodoUpdate(BaseModel):
 
 
 @router.get("/")
-async def list_todos(token: str = Depends(get_token)):
+def list_todos(token: str = Depends(get_token)):
     sb = get_supabase(token)
     result = (
         sb.table("todos")
@@ -29,7 +29,7 @@ async def list_todos(token: str = Depends(get_token)):
 
 
 @router.post("/")
-async def create_todo(body: TodoCreate, token: str = Depends(get_token)):
+def create_todo(body: TodoCreate, token: str = Depends(get_token)):
     sb = get_supabase(token)
     user_id = get_user_id(token)
     result = sb.table("todos").insert({
@@ -41,7 +41,7 @@ async def create_todo(body: TodoCreate, token: str = Depends(get_token)):
 
 
 @router.patch("/{todo_id}")
-async def update_todo(todo_id: str, body: TodoUpdate, token: str = Depends(get_token)):
+def update_todo(todo_id: str, body: TodoUpdate, token: str = Depends(get_token)):
     sb = get_supabase(token)
     result = (
         sb.table("todos")
@@ -53,7 +53,7 @@ async def update_todo(todo_id: str, body: TodoUpdate, token: str = Depends(get_t
 
 
 @router.delete("/{todo_id}")
-async def delete_todo(todo_id: str, token: str = Depends(get_token)):
+def delete_todo(todo_id: str, token: str = Depends(get_token)):
     sb = get_supabase(token)
     sb.table("todos").delete().eq("id", todo_id).execute()
     return {"ok": True}

@@ -1,0 +1,60 @@
+{
+  "class_name": "Interface Design Studio",
+  "class_code": "ITP 192",
+  "semester": "Fall 2026",
+  "location": "OHE 540",
+  "meetings": [
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "start": "16:00",
+      "end": "17:20"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Projects",
+      "weight": 50
+    },
+    {
+      "category": "Report",
+      "weight": 25
+    },
+    {
+      "category": "Presentation",
+      "weight": 25
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Design Brief",
+      "due_date": "2026-09-18",
+      "category": "Projects"
+    },
+    {
+      "title": "Prototype",
+      "due_date": "2026-10-16",
+      "category": "Projects"
+    },
+    {
+      "title": "Usability Report",
+      "due_date": "2026-11-13",
+      "category": "Report"
+    },
+    {
+      "title": "Final Presentation",
+      "due_date": "2026-12-04",
+      "category": "Presentation"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Thursday",
+      "start": "13:00",
+      "end": "14:00"
+    }
+  ],
+  "optional_assignments": []
+}
