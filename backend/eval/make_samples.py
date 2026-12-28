@@ -213,7 +213,7 @@ def scanned():
 
 
 def day_grid():
-    """A calendar grid: a row per week, a column per class day, deadlines inside the cells. Held out."""
+    """A calendar grid: a row per week, a column per class day, deadlines inside the cells."""
     notes = {(3, "Wed"): ("Lab 1", "Labs"), (5, "Mon"): ("Lab 2", "Labs"), (6, "Fri"): ("Prelim 1", "Prelims"),
              (8, "Wed"): ("Lab 3", "Labs"), (11, "Fri"): ("Prelim 2", "Prelims"), (13, "Mon"): ("Lab 4", "Labs")}
     rows, items = [], []

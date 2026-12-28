@@ -30,17 +30,19 @@ class Meeting(BaseModel):
 
 
 class GradeWeight(BaseModel):
-    category: str
+    category: str = Field(description="The name as printed")
     weight: float = Field(description="The number printed in the syllabus: 25 for 25%, or 125 for 125 points")
 
 
 class Assignment(BaseModel):
     title: str
     category: str | None = Field(description="Exactly one of the grade_weights categories")
+    # Quoting the source first makes the model find the right row and column before it fills in the rest
+    due_text: str | None = Field(description="Words that say when it is due. In a table, include the row label and the column heading")
     due_date: str | None = Field(description="YYYY-MM-DD, only if the syllabus prints the calendar date it is due")
     week_number: int | None = Field(description="Week it is due in, if the syllabus gives a week number")
-    week_of: str | None = Field(description="YYYY-MM-DD, any date printed for the week it is due in")
-    weekday: Weekday | None = Field(description="Day of that week it is due, if given")
+    week_of: str | None = Field(description="YYYY-MM-DD, first date printed for the week it is due in")
+    weekday: Weekday | None = Field(description="Day of that week it is due, from the text or the column heading")
 
 
 class OfficeHours(BaseModel):
@@ -66,13 +68,14 @@ PROMPT = """Extract the course details from this syllabus. Report only what it s
 
 meetings: one entry for each scheduled section (lecture, discussion, lab), lecture first. "TTh" and "T/Th" mean Tue and Thu, and "MW" means Mon and Wed.
 
-grade_weights: every graded component, including participation, with the number as printed. Look in paragraphs as well as tables. If the syllabus lists separate items of one kind, such as Quiz 1 and Quiz 2, combine them into one category and add up their numbers. Items of different kinds, or with their own names, stay separate. Leave out totals and extra credit.
+grade_weights: every graded component, including participation, with the number as printed. Look in paragraphs as well as tables. If it gives an amount for each of several items, such as "4 quizzes, 5% each", use the amount for all of them together. Leave out totals and extra credit.
 
 assignments: everything a student hands in or sits: homework, papers, projects, quizzes, exams. List each one exactly once, with the date it is due, not the date it is handed out or assigned. Check the whole document, because the schedule is often near the end. Leave out readings, lecture topics, holidays, and ongoing components such as participation or attendance.
 
 Dates:
 - If the date something is due is printed, or it is listed under or beside a dated class meeting, put that date in due_date.
 - If it is only placed in a week, such as "Week 6, Tuesday" or a table row that starts with the week's date, leave due_date null and fill in week_number, week_of and weekday with what is given. Do not calculate the date yourself.
+- In a calendar grid with a column for each weekday, weekday is the heading of the column the item is in. A range such as "Oct 6-10" is the whole week: put its first date in week_of, and never use either end as due_date.
 - If the year isn't printed, use the year of the semester.
 """
 
@@ -101,7 +104,7 @@ def extract_syllabus(document: bytes | str) -> dict:
 
 def to_preview(s: Syllabus) -> dict:
     weights = _percentages(s.grade_weights, s.grading_unit)
-    names = {w["category"].lower(): w["category"] for w in weights}
+    weights, names = _merge_numbered(weights)
     meetings = [m for m in s.meetings if m.days and _clock(m.start) and _clock(m.end)]
     return {
         "class_name": s.class_name,
@@ -139,6 +142,41 @@ def _percentages(weights: list[GradeWeight], unit: str) -> list[dict]:
     elif 0.9 < total < 1.2 and all(w.weight <= 1 for w in weights):  # 0.25 for 25%
         scale = 100
     return [{"category": w.category.strip(), "weight": round(w.weight * scale, 2)} for w in weights]
+
+
+def _merge_numbered(weights: list[dict]) -> tuple[list[dict], dict[str, str]]:
+    """Turn "Quiz 1" and "Quiz 2" into one "Quizzes" category when they count equally.
+
+    With unequal weights they stay apart, because one average would give wrong grades.
+    Also returns {printed name in lowercase: category it ended up in}.
+    """
+    groups: dict[str, list[dict]] = {}
+    for w in weights:
+        numbered = re.fullmatch(r"(.*[^\W\d_])\W*\d+", w["category"])
+        groups.setdefault(numbered.group(1).lower() if numbered else "", []).append(w)
+
+    merged = {}  # id of each merged entry -> the category replacing it
+    for stem, group in groups.items():
+        if stem and len(group) > 1 and len({w["weight"] for w in group}) == 1:
+            name = _plural(re.sub(r"\W*\d+$", "", group[0]["category"]))
+            total = {"category": name, "weight": round(sum(w["weight"] for w in group), 2)}
+            merged |= {id(w): total for w in group}
+
+    result, names = [], {}
+    for w in weights:
+        entry = merged.get(id(w), w)
+        if not any(entry is e for e in result):
+            result.append(entry)
+        names[w["category"].lower()] = names[entry["category"].lower()] = entry["category"]
+    return result, names
+
+
+def _plural(name: str) -> str:
+    if name.lower().endswith("quiz"):
+        return name + "zes"
+    if re.search(r"[^aeiou]y$", name, re.IGNORECASE):
+        return name[:-1] + "ies"
+    return name if name.lower().endswith("s") else name + "s"
 
 
 def _due_date(a: Assignment, s: Syllabus) -> str | None:

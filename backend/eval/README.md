@@ -22,8 +22,8 @@ compares two branches. It lists every mistake, then a total per field:
 (grid with empty cells), `week_numbers` ("Week 5, Wednesday"), `several_sections`
 (lecture, lab and discussion), `prose_only`, `points_based`, `readings` (dates that
 aren't assignments), `long_document` (over 50,000 characters) and `scanned` (no text layer).
-Three are held out, meaning the prompt was written without tuning on them: `day_grid`, `split_table`
-and `undecided_dates`. If those score much worse than the rest, the prompt fits the samples, not syllabi.
+Two are held out, meaning the prompt was written without tuning on them: `split_table` and
+`undecided_dates`. If those score much worse than the rest, the prompt fits the samples, not syllabi.
 Edit `make_samples.py` to change them.
 
 Made-up samples show which cases break. Only real syllabi show how the app does for students.

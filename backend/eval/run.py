@@ -51,7 +51,7 @@ def upload(client: TestClient, pdf: Path) -> dict:
         r = client.post("/upload-syllabus/", files={"file": (pdf.name, pdf.read_bytes(), "application/pdf")})
         if r.status_code == 502 and re.search(r"\b429\b", r.text):
             quota_reached.set()
-            raise QuotaReached(r.text[:300])
+            raise QuotaReached(r.text)
         busy = r.status_code == 502 and re.search(r"\b503\b", r.text)
         if not busy or wait is None:
             break
@@ -108,6 +108,8 @@ def main() -> None:
             raise j.exception()
     if quota_reached.is_set():
         print(f"STOPPED: Gemini's quota ran out. Only {len(results)} of {len(jobs)} uploads are scored below.")
+        # The quota's name says whether it is per minute or per day
+        print("\n".join({str(j.exception())[:1500] for j in jobs if j.exception() and str(j.exception())}))
 
     RESULTS.mkdir(exist_ok=True)
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HERE, capture_output=True, text=True).stdout.strip()

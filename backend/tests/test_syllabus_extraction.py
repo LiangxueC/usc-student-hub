@@ -16,7 +16,7 @@ def syllabus(**changes) -> Syllabus:
 
 
 def work(title="HW", **changes) -> dict:
-    return {"title": title, "category": None, "due_date": None, "week_number": None, "week_of": None, "weekday": None, **changes}
+    return {"title": title, "category": None, "due_text": None, "due_date": None, "week_number": None, "week_of": None, "weekday": None, **changes}
 
 
 def due(semester="Fall 2026", first=None, **changes):
@@ -58,6 +58,21 @@ class PreviewTest(unittest.TestCase):
         self.assertEqual(self.weights("points", 100, 125, 275), [20, 25, 55])
         self.assertEqual(self.weights("percent", 1, 99), [1, 99])
         self.assertEqual(self.weights("percent"), [])
+
+    def merged(self, *weights):
+        s = syllabus(grade_weights=[{"category": c, "weight": w} for c, w in weights],
+                     assignments=[work(c, category=c) for c, _ in weights])
+        preview = to_preview(s)
+        return [(w["category"], w["weight"]) for w in preview["grade_weights"]], [a["category"] for a in preview["assignments"]]
+
+    def test_equal_numbered_items_become_one_category(self):
+        self.assertEqual(self.merged(("Case Memo 1", 10), ("Final", 80), ("Case Memo 2", 10)),
+                         ([("Case Memos", 20), ("Final", 80)], ["Case Memos", "Final", "Case Memos"]))
+        self.assertEqual(self.merged(("Quiz #1", 50), ("Quiz #2", 50))[0], [("Quizzes", 100)])
+
+    def test_unequal_or_single_numbered_items_stay_apart(self):
+        weights = [("Midterm 1", 20), ("Midterm 2", 30), ("Project 1", 50)]
+        self.assertEqual(self.merged(*weights), (weights, [c for c, _ in weights]))
 
     def test_repeated_assignments(self):
         s = syllabus(assignments=[work("HW 1"), work("HW1", due_date="2026-09-11"), work("HW1", due_date="2026-09-11"), work("Essay")])
