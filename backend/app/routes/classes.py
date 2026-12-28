@@ -21,14 +21,14 @@ class ClassUpdate(BaseModel):
 
 
 @router.get("/")
-async def list_classes(token: str = Depends(get_token)):
+def list_classes(token: str = Depends(get_token)):
     sb = get_supabase(token)
     result = sb.table("classes").select("*").order("created_at", desc=True).execute()
     return result.data
 
 
 @router.post("/")
-async def create_class(body: ClassCreate, token: str = Depends(get_token)):
+def create_class(body: ClassCreate, token: str = Depends(get_token)):
     sb = get_supabase(token)
     user_id = get_user_id(token)
     result = sb.table("classes").insert({
@@ -42,7 +42,7 @@ async def create_class(body: ClassCreate, token: str = Depends(get_token)):
 
 
 @router.patch("/{class_id}")
-async def update_class(class_id: str, body: ClassUpdate, token: str = Depends(get_token)):
+def update_class(class_id: str, body: ClassUpdate, token: str = Depends(get_token)):
     sb = get_supabase(token)
     updates = body.model_dump(exclude_unset=True)
     result = sb.table("classes").update(updates).eq("id", class_id).execute()
@@ -50,7 +50,7 @@ async def update_class(class_id: str, body: ClassUpdate, token: str = Depends(ge
 
 
 @router.delete("/{class_id}")
-async def delete_class(class_id: str, token: str = Depends(get_token)):
+def delete_class(class_id: str, token: str = Depends(get_token)):
     sb = get_supabase(token)
     sb.table("classes").delete().eq("id", class_id).execute()
     return {"ok": True}

@@ -52,7 +52,7 @@ def _send_email(to_email: str, todo_title: str, due_date: str, group_name: str):
         pass  # Email failure is non-fatal
 
 
-async def check_reminders():
+def check_reminders():
     sc = _service_client()
     if not sc:
         return
@@ -114,7 +114,7 @@ async def check_reminders():
 async def reminder_loop():
     while True:
         try:
-            await check_reminders()
+            await asyncio.to_thread(check_reminders)
         except Exception:
             pass
         await asyncio.sleep(3600)  # run every hour

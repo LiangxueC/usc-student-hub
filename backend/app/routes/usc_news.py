@@ -1,5 +1,6 @@
 import json
 import re
+import threading
 from datetime import datetime, timedelta
 from urllib.request import urlopen, Request
 
@@ -11,6 +12,8 @@ from app.config import GEMINI_API_KEY
 router = APIRouter(prefix="/usc-news", tags=["usc-news"])
 
 _cache: dict = {"data": None, "expires_at": None}
+# Held while rebuilding, so requests that arrive together share one Gemini call.
+_build_lock = threading.Lock()
 
 USC_SOURCES = [
     "https://news.usc.edu",
@@ -92,9 +95,7 @@ def _extract_json(raw: str) -> dict:
     return json.loads(cleaned.strip())
 
 
-async def _build_digest() -> dict:
-    global _cache
-
+def _build_digest() -> dict:
     if _cache["data"] and _cache["expires_at"] and datetime.now() < _cache["expires_at"]:
         return _cache["data"]
 
@@ -138,8 +139,9 @@ async def _build_digest() -> dict:
 
 
 @router.get("/")
-async def get_usc_news():
+def get_usc_news():
     try:
-        return await _build_digest()
+        with _build_lock:
+            return _build_digest()
     except Exception as e:
         raise HTTPException(status_code=502, detail=str(e))

@@ -18,7 +18,7 @@ class CategoryUpdate(BaseModel):
 
 
 @router.get("/")
-async def list_categories(class_id: str | None = None, token: str = Depends(get_token)):
+def list_categories(class_id: str | None = None, token: str = Depends(get_token)):
     sb = get_supabase(token)
     query = sb.table("grade_categories").select("*").order("weight", desc=True)
     if class_id:
@@ -27,7 +27,7 @@ async def list_categories(class_id: str | None = None, token: str = Depends(get_
 
 
 @router.post("/")
-async def create_category(body: CategoryCreate, token: str = Depends(get_token)):
+def create_category(body: CategoryCreate, token: str = Depends(get_token)):
     sb = get_supabase(token)
     user_id = get_user_id(token)
     result = sb.table("grade_categories").insert({
@@ -40,7 +40,7 @@ async def create_category(body: CategoryCreate, token: str = Depends(get_token))
 
 
 @router.patch("/{category_id}")
-async def update_category(category_id: str, body: CategoryUpdate, token: str = Depends(get_token)):
+def update_category(category_id: str, body: CategoryUpdate, token: str = Depends(get_token)):
     sb = get_supabase(token)
     updates = body.model_dump(exclude_none=True)
     result = sb.table("grade_categories").update(updates).eq("id", category_id).execute()
@@ -48,7 +48,7 @@ async def update_category(category_id: str, body: CategoryUpdate, token: str = D
 
 
 @router.delete("/{category_id}")
-async def delete_category(category_id: str, token: str = Depends(get_token)):
+def delete_category(category_id: str, token: str = Depends(get_token)):
     sb = get_supabase(token)
     sb.table("grade_categories").delete().eq("id", category_id).execute()
     return {"ok": True}

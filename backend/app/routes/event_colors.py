@@ -8,7 +8,7 @@ router = APIRouter(prefix="/event-colors", tags=["event-colors"])
 
 
 @router.get("/")
-async def get_event_colors(token: str = Depends(get_token)):
+def get_event_colors(token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     result = (
@@ -26,7 +26,7 @@ class ColorUpdate(BaseModel):
 
 
 @router.put("/")
-async def put_event_color(body: ColorUpdate, token: str = Depends(get_token)):
+def put_event_color(body: ColorUpdate, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     sb.table("event_colors").upsert(

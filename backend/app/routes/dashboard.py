@@ -23,7 +23,7 @@ DEFAULT_LAYOUT = [
 
 
 @router.get("/layout")
-async def get_layout(token: str = Depends(get_token)):
+def get_layout(token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     result = (
@@ -42,7 +42,7 @@ class LayoutBody(BaseModel):
 
 
 @router.put("/layout")
-async def put_layout(body: LayoutBody, token: str = Depends(get_token)):
+def put_layout(body: LayoutBody, token: str = Depends(get_token)):
     user_id = get_user_id(token)
     sb = get_supabase(token)
     sb.table("dashboard_layout").upsert(

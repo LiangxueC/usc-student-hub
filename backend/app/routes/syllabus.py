@@ -1,12 +1,12 @@
 import json
 import re
 
-import fitz  # PyMuPDF
 from google import genai
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
 from app.config import GEMINI_API_KEY
-from app.dependencies import get_token
+from app.dependencies import get_verified_token
+from app.services.pdf import extract_pdf_text
 
 router = APIRouter(prefix="/upload-syllabus", tags=["syllabus"])
 
@@ -57,20 +57,17 @@ def _extract_json(raw: str) -> dict:
 
 
 @router.post("/")
-async def upload_syllabus(
+def upload_syllabus(
     file: UploadFile = File(...),
-    token: str = Depends(get_token),
+    token: str = Depends(get_verified_token),
 ):
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are accepted.")
 
-    pdf_bytes = await file.read()
+    pdf_bytes = file.file.read()
 
-    # Extract text with PyMuPDF
     try:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-        text = "".join(page.get_text() for page in doc)
-        doc.close()
+        text = extract_pdf_text(pdf_bytes)
     except Exception as e:
         raise HTTPException(status_code=422, detail=f"Could not read PDF: {e}")
 

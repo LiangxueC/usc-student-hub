@@ -87,6 +87,12 @@ export function parseMeetingTimesStr(str) {
   const startTime = parseTime(startTimeStr, endAmPm);
   if (!startTime || !endTime) return null;
 
+  // "11:00-12:20pm" crosses noon: the start inherited "pm" but means 11:00 AM
+  const startHasAmPm = /[ap]m/i.test(startTimeStr);
+  const startsAfterEnd =
+    startTime.hours * 60 + startTime.minutes > endTime.hours * 60 + endTime.minutes;
+  if (!startHasAmPm && endAmPm === "pm" && startsAfterEnd) startTime.hours -= 12;
+
   return {
     days,
     startHour: startTime.hours,
