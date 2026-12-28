@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../../api/client";
-import { PALETTE, parseMeetingTimesStr } from "../../utils/calendarUtils";
+import { PALETTE, parseAllMeetingTimes } from "../../utils/calendarUtils";
 import WidgetSkeleton from "./WidgetSkeleton";
 
 function fmt12(h, m) {
@@ -29,15 +29,16 @@ export default function TodaysScheduleWidget() {
       classes.forEach((cls, idx) => {
         if (!cls.meeting_times) return;
         try {
-          const p = parseMeetingTimesStr(cls.meeting_times);
-          if (!p || !p.days.includes(today)) return;
-          result.push({
-            name: cls.name,
-            startHour: p.startHour, startMin: p.startMin,
-            endHour: p.endHour, endMin: p.endMin,
-            color: PALETTE[idx % PALETTE.length],
-            type: "class",
-          });
+          for (const p of parseAllMeetingTimes(cls.meeting_times)) {
+            if (!p.days.includes(today)) continue;
+            result.push({
+              name: cls.name,
+              startHour: p.startHour, startMin: p.startMin,
+              endHour: p.endHour, endMin: p.endMin,
+              color: PALETTE[idx % PALETTE.length],
+              type: "class",
+            });
+          }
         } catch {}
       });
 

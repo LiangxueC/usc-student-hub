@@ -13,9 +13,14 @@ from fastapi.testclient import TestClient
 from supabase import AuthApiError
 
 from app.dependencies import get_user_email, get_user_id
-from app.routes import syllabus, usc_news
+from app.routes import usc_news
+from app.services import syllabus_extraction
 from main import app
 
+EMPTY = json.dumps({
+    "class_name": "Test", "class_code": None, "semester": None, "first_day_of_classes": None, "meetings": [],
+    "grading_unit": "percent", "grade_weights": [], "assignments": [], "office_hours": [],
+})
 AUTH = {"Authorization": "Bearer some-token"}
 
 
@@ -58,11 +63,11 @@ class SyllabusUploadTest(unittest.TestCase):
     def upload(self, get_user, generate=None):
         def default_generate(**_):
             self.gemini_calls += 1
-            return SimpleNamespace(text='{"class_name": "Test"}')
+            return SimpleNamespace(text=EMPTY)
 
         with (
             patch("app.dependencies.get_supabase", fake_supabase(get_user)),
-            patch.object(syllabus, "genai", fake_genai(generate or default_generate)),
+            patch.object(syllabus_extraction, "genai", fake_genai(generate or default_generate)),
         ):
             return self.client.post(
                 "/upload-syllabus/", headers=AUTH, files={"file": ("s.pdf", make_pdf(), "application/pdf")}
@@ -70,7 +75,7 @@ class SyllabusUploadTest(unittest.TestCase):
 
     def test_signed_in_user_can_upload(self):
         res = self.upload(lambda token: SimpleNamespace(user="someone"))
-        self.assertEqual((res.status_code, res.json()), (200, {"class_name": "Test"}))
+        self.assertEqual((res.status_code, res.json().get("class_name")), (200, "Test"))
 
     def test_fake_token_never_reaches_gemini(self):
         def reject(token):
@@ -92,7 +97,7 @@ class SyllabusUploadTest(unittest.TestCase):
         def slow_generate(**_):
             started.set()
             release.wait(5)
-            return SimpleNamespace(text="{}")
+            return SimpleNamespace(text=EMPTY)
 
         with TestClient(app) as client, ThreadPoolExecutor() as pool:
             self.client = client

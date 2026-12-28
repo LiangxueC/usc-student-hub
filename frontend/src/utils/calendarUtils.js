@@ -102,6 +102,11 @@ export function parseMeetingTimesStr(str) {
   };
 }
 
+// "Mon/Wed 12:00-1:50pm; Fri 9:00-9:50am" → one entry per part that can be read
+export function parseAllMeetingTimes(str) {
+  return (str ?? "").split(";").map(parseMeetingTimesStr).filter(Boolean);
+}
+
 function isoToDate(iso) {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -163,31 +168,29 @@ export function buildAllEvents(classes, assignments, todos, colorMap, officeHour
 
   for (const cls of classes) {
     const color = colorMap[cls.id];
-    const parsed = parseMeetingTimesStr(cls.meeting_times);
-    if (!parsed) continue;
-    const { days, startHour, startMin, endHour, endMin } = parsed;
+    for (const { days, startHour, startMin, endHour, endMin } of parseAllMeetingTimes(cls.meeting_times)) {
+      for (let week = 0; week < WEEK_COUNT; week++) {
+        for (const dow of days) {
+          const base = new Date(weekStart);
+          base.setDate(weekStart.getDate() + week * 7 + dow);
 
-    for (let week = 0; week < WEEK_COUNT; week++) {
-      for (const dow of days) {
-        const base = new Date(weekStart);
-        base.setDate(weekStart.getDate() + week * 7 + dow);
+          const start = new Date(base);
+          start.setHours(startHour, startMin, 0, 0);
+          const end = new Date(base);
+          end.setHours(endHour, endMin, 0, 0);
 
-        const start = new Date(base);
-        start.setHours(startHour, startMin, 0, 0);
-        const end = new Date(base);
-        end.setHours(endHour, endMin, 0, 0);
-
-        events.push({
-          id: `class-${cls.id}-w${week}-d${dow}`,
-          eventKey: `class_${cls.id}`,
-          title: cls.name,
-          start,
-          end,
-          allDay: false,
-          type: "class",
-          color,
-          resource: cls,
-        });
+          events.push({
+            id: `class-${cls.id}-w${week}-d${dow}-${startHour}${startMin}`,
+            eventKey: `class_${cls.id}`,
+            title: cls.name,
+            start,
+            end,
+            allDay: false,
+            type: "class",
+            color,
+            resource: cls,
+          });
+        }
       }
     }
   }
