@@ -1,0 +1,75 @@
+{
+  "class_name": "Markets and Decisions",
+  "class_code": "BUAD 194",
+  "semester": "Fall 2026",
+  "location": "JKP 110",
+  "meetings": [
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "start": "17:00",
+      "end": "18:20"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Case Memos",
+      "weight": 20
+    },
+    {
+      "category": "Midterm Exam",
+      "weight": 25
+    },
+    {
+      "category": "Team Project",
+      "weight": 20
+    },
+    {
+      "category": "Final Exam",
+      "weight": 30
+    },
+    {
+      "category": "Class contribution",
+      "weight": 5
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Case Memo 1",
+      "due_date": "2026-09-17",
+      "category": "Case Memos"
+    },
+    {
+      "title": "Case Memo 2",
+      "due_date": "2026-10-08",
+      "category": "Case Memos"
+    },
+    {
+      "title": "Midterm Exam",
+      "due_date": "2026-10-20",
+      "category": "Midterm Exam"
+    },
+    {
+      "title": "Team Project",
+      "due_date": "2026-11-19",
+      "category": "Team Project"
+    },
+    {
+      "title": "Final Exam",
+      "due_date": "2026-12-15",
+      "category": "Final Exam"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Tuesday",
+      "start": "15:30",
+      "end": "16:30"
+    }
+  ],
+  "optional_assignments": [
+    "Extra Credit Reflection"
+  ]
+}

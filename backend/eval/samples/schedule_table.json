@@ -1,0 +1,89 @@
+{
+  "class_name": "Data Structures Workshop",
+  "class_code": "CSCI 197",
+  "semester": "Fall 2026",
+  "location": "SGM 101",
+  "meetings": [
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "start": "11:00",
+      "end": "12:20"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Homework",
+      "weight": 40
+    },
+    {
+      "category": "Midterms",
+      "weight": 30
+    },
+    {
+      "category": "Final Exam",
+      "weight": 25
+    },
+    {
+      "category": "Participation",
+      "weight": 5
+    }
+  ],
+  "assignments": [
+    {
+      "title": "HW1",
+      "due_date": "2026-09-11",
+      "category": "Homework"
+    },
+    {
+      "title": "HW2",
+      "due_date": "2026-09-25",
+      "category": "Homework"
+    },
+    {
+      "title": "HW3",
+      "due_date": "2026-10-07",
+      "category": "Homework"
+    },
+    {
+      "title": "Midterm 1",
+      "due_date": "2026-10-15",
+      "category": "Midterms"
+    },
+    {
+      "title": "HW4",
+      "due_date": "2026-10-30",
+      "category": "Homework"
+    },
+    {
+      "title": "HW5",
+      "due_date": "2026-11-10",
+      "category": "Homework"
+    },
+    {
+      "title": "Midterm 2",
+      "due_date": "2026-11-17",
+      "category": "Midterms"
+    },
+    {
+      "title": "HW6",
+      "due_date": "2026-11-23",
+      "category": "Homework"
+    },
+    {
+      "title": "Final Exam",
+      "due_date": "2026-12-10",
+      "category": "Final Exam"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Wednesday",
+      "start": "13:00",
+      "end": "15:00"
+    }
+  ],
+  "optional_assignments": []
+}

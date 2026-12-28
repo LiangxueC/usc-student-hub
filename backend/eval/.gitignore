@@ -1,0 +1,4 @@
+results/
+# Real syllabi belong to their instructors and this repo is public
+real/*
+!real/.gitkeep

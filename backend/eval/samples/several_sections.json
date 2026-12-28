@@ -1,0 +1,103 @@
+{
+  "class_name": "Cell Systems",
+  "class_code": "BISC 196L",
+  "semester": "Fall 2026",
+  "location": "ZHS 159",
+  "meetings": [
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "start": "12:00",
+      "end": "13:50"
+    },
+    {
+      "days": [
+        "Fri"
+      ],
+      "start": "9:00",
+      "end": "9:50"
+    },
+    {
+      "days": [
+        "Thu"
+      ],
+      "start": "14:00",
+      "end": "16:50"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Exams",
+      "weight": 40
+    },
+    {
+      "category": "Lab Reports",
+      "weight": 30
+    },
+    {
+      "category": "Discussion",
+      "weight": 10
+    },
+    {
+      "category": "Final Exam",
+      "weight": 20
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Lab Report 1",
+      "due_date": "2026-09-11",
+      "category": "Lab Reports"
+    },
+    {
+      "title": "Exam 1",
+      "due_date": "2026-09-28",
+      "category": "Exams"
+    },
+    {
+      "title": "Lab Report 2",
+      "due_date": "2026-10-02",
+      "category": "Lab Reports"
+    },
+    {
+      "title": "Lab Report 3",
+      "due_date": "2026-10-23",
+      "category": "Lab Reports"
+    },
+    {
+      "title": "Exam 2",
+      "due_date": "2026-11-02",
+      "category": "Exams"
+    },
+    {
+      "title": "Lab Report 4",
+      "due_date": "2026-11-13",
+      "category": "Lab Reports"
+    },
+    {
+      "title": "Final Exam",
+      "due_date": "2026-12-14",
+      "category": "Final Exam"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Tuesday",
+      "start": "10:00",
+      "end": "11:30"
+    },
+    {
+      "day": "Wednesday",
+      "start": "15:00",
+      "end": "16:00"
+    },
+    {
+      "day": "Friday",
+      "start": "13:00",
+      "end": "14:00"
+    }
+  ],
+  "optional_assignments": []
+}
