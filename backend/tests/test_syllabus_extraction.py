@@ -41,6 +41,11 @@ class DueDateTest(unittest.TestCase):
         self.assertIsNone(due(first="2026-08-24", week_number=5))
         self.assertIsNone(due(due_date="late October"))
 
+    def test_the_week_is_kept_for_when_there_is_no_date(self):
+        s = syllabus(assignments=[work("Midterm 1", week_number=5), work("Quiz", week_number=6, weekday="Wed"), work("Final")])
+        self.assertEqual([(a["due_date"], a["due_week"]) for a in to_preview(s)["assignments"]],
+                         [(None, "Week 5"), (None, "Week 6, Wed"), (None, None)])
+
     def test_wrong_year_is_corrected_from_the_semester(self):
         self.assertEqual(due(due_date="2024-09-14"), "2026-09-14")
         self.assertEqual(due(semester="Spring 2027", first="2025-01-11", week_number=2, weekday="Fri"), "2027-01-22")

@@ -117,6 +117,7 @@ def to_preview(s: Syllabus) -> dict:
             {
                 "title": a.title.strip(),
                 "due_date": _due_date(a, s),
+                "due_week": _due_week(a),
                 "category": names.get((a.category or "").strip().lower()),
             }
             for a in s.assignments if a.title.strip()
@@ -190,6 +191,13 @@ def _due_date(a: Assignment, s: Syllabus) -> str | None:
             in_week = _in_term(in_week, s.semester)
             due = in_week + timedelta(days=WEEKDAYS.index(a.weekday) - in_week.weekday())
     return _in_term(due, s.semester).isoformat() if due else None
+
+
+def _due_week(a: Assignment) -> str | None:
+    """"Week 5, Wed", to show when the syllabus gives no date."""
+    if not a.week_number:
+        return None
+    return f"Week {a.week_number}" + (f", {a.weekday}" if a.weekday else "")
 
 
 def _in_term(d: date, semester: str | None) -> date:

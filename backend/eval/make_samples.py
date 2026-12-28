@@ -235,6 +235,52 @@ def day_grid():
                      weights, items, [hours("Thursday", "16:00", "17:30")])
 
 
+def two_day_grid():
+    """A grid with a column for Tuesday and one for Thursday, and only a date range for each week."""
+    notes = {(2, "Thu"): ("Homework 1", "Homework"), (4, "Tue"): ("Homework 2", "Homework"), (6, "Tue"): ("Exam 1", "Exams"),
+             (8, "Thu"): ("Homework 3", "Homework"), (10, "Tue"): ("Homework 4", "Homework"), (12, "Thu"): ("Exam 2", "Exams")}
+    rows, items = [], []
+    for w in range(1, 14):
+        first, last = day(SPRING, w, "Mon"), day(SPRING, w, "Fri")
+        cells = [f"{w}", f"{md(first)} - {md(last)}"]
+        for d in ("Tue", "Thu"):
+            cell = f"Topic {w}{'a' if d == 'Tue' else 'b'}"
+            if (w, d) in notes:
+                t, c = notes[w, d]
+                cell += f"<br>{t.upper() if c == 'Exams' else t + ' due'}"
+                items.append(item(t, day(SPRING, w, d), c))
+            cells.append(cell)
+        rows.append(cells)
+    weights = [("Homework", 50), ("Exams", 50)]
+    html = f"""<h1>ECON 186: Games and Incentives</h1><p>Spring 2027, Tue/Thu 12:30-1:50pm, KAP 156. Office hours: Wed 2:00-3:00pm, KAP 300.</p>
+    <p>{", ".join(f"{c} {w}%" for c, w in weights)}</p>{table(["Week", "Dates", "Tuesday", "Thursday"], rows)}"""
+    return html, key("Games and Incentives", "ECON 186", "Spring 2027", "KAP 156", [meeting("Tue/Thu", "12:30", "13:50")],
+                     weights, items, [hours("Wednesday", "14:00", "15:00")])
+
+
+def month_calendar():
+    """Wall-calendar pages: Sunday to Saturday columns, with only a day number in each cell."""
+    due = {date(2026, 9, 8): ("Sketchbook 1", "Sketchbooks"), date(2026, 9, 25): ("Sketchbook 2", "Sketchbooks"),
+           date(2026, 10, 7): ("Midterm Critique", "Critiques"), date(2026, 10, 26): ("Sketchbook 3", "Sketchbooks"),
+           date(2026, 11, 17): ("Sketchbook 4", "Sketchbooks"), date(2026, 12, 2): ("Final Critique", "Critiques")}
+    pages = []
+    for month in (9, 10, 11, 12):
+        first = date(2026, month, 1)
+        cells = [""] * ((first.weekday() + 1) % 7)
+        d = first
+        while d.month == month:
+            cells.append(f"{d.day}" + (f"<br><b>{due[d][0]}</b>" if d in due else ""))
+            d += timedelta(days=1)
+        cells += [""] * (-len(cells) % 7)
+        names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        pages.append(f"<h2>{first:%B}</h2>" + table(names, [cells[i:i + 7] for i in range(0, len(cells), 7)]))
+    weights = [("Sketchbooks", 60), ("Critiques", 40)]
+    html = f"""<h1>ART 185: Drawing the Figure</h1><p>Fall 2026, Mon/Wed 9:00-11:50am, WAH 104</p><p>Office hours: Tuesday 1:00-2:00pm, WAH 110</p>
+    <p>{", ".join(f"{c} {w}%" for c, w in weights)}. Bold items on the calendar are due that day.</p>{"".join(pages)}"""
+    return html, key("Drawing the Figure", "ART 185", "Fall 2026", "WAH 104", [meeting("Mon/Wed", "9:00", "11:50")],
+                     weights, [item(t, d, c) for d, (t, c) in due.items()], [hours("Tuesday", "13:00", "14:00")])
+
+
 def split_table():
     """An assignment list that runs over a page break, with assigned and due dates and clock times. Held out."""
     names = ["Tidy Data", "Joins", "Plots", "Regression", "Trees", "Clustering", "Text", "Maps"]
@@ -269,7 +315,7 @@ def undecided_dates():
 
 
 BUILDERS = [schedule_table, week_numbers, several_sections, prose_only, points_based, readings, long_document, scanned,
-            day_grid, split_table, undecided_dates]
+            day_grid, two_day_grid, month_calendar, split_table, undecided_dates]
 
 
 def print_pdf(html: str, out: Path) -> None:

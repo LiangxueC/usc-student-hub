@@ -1,0 +1,66 @@
+{
+  "class_name": "Drawing the Figure",
+  "class_code": "ART 185",
+  "semester": "Fall 2026",
+  "location": "WAH 104",
+  "meetings": [
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "start": "9:00",
+      "end": "11:50"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Sketchbooks",
+      "weight": 60
+    },
+    {
+      "category": "Critiques",
+      "weight": 40
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Sketchbook 1",
+      "due_date": "2026-09-08",
+      "category": "Sketchbooks"
+    },
+    {
+      "title": "Sketchbook 2",
+      "due_date": "2026-09-25",
+      "category": "Sketchbooks"
+    },
+    {
+      "title": "Midterm Critique",
+      "due_date": "2026-10-07",
+      "category": "Critiques"
+    },
+    {
+      "title": "Sketchbook 3",
+      "due_date": "2026-10-26",
+      "category": "Sketchbooks"
+    },
+    {
+      "title": "Sketchbook 4",
+      "due_date": "2026-11-17",
+      "category": "Sketchbooks"
+    },
+    {
+      "title": "Final Critique",
+      "due_date": "2026-12-02",
+      "category": "Critiques"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Tuesday",
+      "start": "13:00",
+      "end": "14:00"
+    }
+  ],
+  "optional_assignments": []
+}
