@@ -1,0 +1,64 @@
+{
+  "class_name": "Neighborhoods and Change",
+  "class_code": "SOCI 183",
+  "semester": "Spring 2027",
+  "location": "HSH 303",
+  "meetings": [
+    {
+      "days": [
+        "Fri"
+      ],
+      "start": "13:00",
+      "end": "15:50"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Discussion Lead",
+      "weight": 15
+    },
+    {
+      "category": "Community Interview",
+      "weight": 25
+    },
+    {
+      "category": "Weekly Posts",
+      "weight": 20
+    },
+    {
+      "category": "Reflection Essay",
+      "weight": 25
+    },
+    {
+      "category": "Attendance",
+      "weight": 15
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Discussion Lead",
+      "due_date": null,
+      "category": "Discussion Lead"
+    },
+    {
+      "title": "Community Interview",
+      "due_date": null,
+      "category": "Community Interview"
+    },
+    {
+      "title": "Reflection Essay",
+      "due_date": "2027-04-30",
+      "category": "Reflection Essay"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Monday",
+      "start": "16:00",
+      "end": "17:00"
+    }
+  ],
+  "optional_assignments": [
+    "Weekly Posts"
+  ]
+}

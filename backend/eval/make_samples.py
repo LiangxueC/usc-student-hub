@@ -302,7 +302,7 @@ def split_table():
 
 
 def undecided_dates():
-    """Some deadlines aren't set yet, so the right answer for them is no date. Held out."""
+    """Some deadlines aren't set yet, so the right answer for them is no date."""
     weights = [("Reading Journal", 20), ("Oral Presentation", 30), ("Midterm Paper", 20), ("Final Paper", 30)]
     d = [date(2027, 6, 11), date(2027, 6, 29)]
     html = f"""<h1>PHIL 187: Ethics of Technology</h1><p>Summer 2027, online. Mondays, Tuesdays and Thursdays, 1:00 pm to 3:10 pm. No set office hours: email me.</p>
@@ -314,8 +314,34 @@ def undecided_dates():
                      weights, items, [])
 
 
+def tba_table():
+    """A grading table with a Due column that is only partly filled in."""
+    midterm = date(2026, 10, 14)
+    weights = [("Midterm", 20), ("Group Project", 25), ("Field Notebook", 15), ("Pop Quizzes", 10), ("Section Participation", 10), ("Final Exam", 20)]
+    due = ["Oct. 14", "TBA", "TBD", "unannounced", "every week", "see the University final exam schedule"]
+    html = f"""<h1>ENST 184: Urban Ecology</h1><p>Fall 2026, Mon/Wed 10:00-11:20am, ZHS 252</p><p>Office hours: Thursday 2:00-3:00pm, ZHS 270</p>
+    <h2>Grading</h2>{table(["Component", "Weight", "Due"], [[c, f"{w}%", d] for (c, w), d in zip(weights, due)])}
+    <p>Pop quizzes are short, are given in lecture without notice, and the lowest two are dropped.</p>"""
+    items = [item("Midterm", midterm, "Midterm")] + [item(t, None, t) for t in ("Group Project", "Field Notebook", "Final Exam")]
+    return html, key("Urban Ecology", "ENST 184", "Fall 2026", "ZHS 252", [meeting("Mon/Wed", "10:00", "11:20")],
+                     weights, items, [hours("Thursday", "14:00", "15:00")], ["Pop Quizzes"])
+
+
+def rolling_dates():
+    """Prose with work that each student schedules on their own, next to weekly and ongoing work. Held out."""
+    due = date(2027, 4, 30)
+    weights = [("Discussion Lead", 15), ("Community Interview", 25), ("Weekly Posts", 20), ("Reflection Essay", 25), ("Attendance", 15)]
+    html = f"""<h1>SOCI 183: Neighborhoods and Change</h1><p>Spring 2027, Fridays 1:00-3:50pm, HSH 303. Office hours are Mondays 4:00-5:00pm in HSH 208.</p>
+    <p>Everyone leads the seminar once. The Discussion Lead counts for 15% and we will fix the order together after the add/drop deadline. The Community Interview (25%) can be handed in whenever you have finished it.</p>
+    <p>Weekly Posts on the readings are worth 20%. The Reflection Essay (25%) is due {long_date(due)}. Attendance makes up the last 15%.</p>"""
+    items = [item("Discussion Lead", None, "Discussion Lead"), item("Community Interview", None, "Community Interview"),
+             item("Reflection Essay", due, "Reflection Essay")]
+    return html, key("Neighborhoods and Change", "SOCI 183", "Spring 2027", "HSH 303", [meeting("Fri", "13:00", "15:50")],
+                     weights, items, [hours("Monday", "16:00", "17:00")], ["Weekly Posts"])
+
+
 BUILDERS = [schedule_table, week_numbers, several_sections, prose_only, points_based, readings, long_document, scanned,
-            day_grid, two_day_grid, month_calendar, split_table, undecided_dates]
+            day_grid, two_day_grid, month_calendar, split_table, undecided_dates, tba_table, rolling_dates]
 
 
 def print_pdf(html: str, out: Path) -> None:

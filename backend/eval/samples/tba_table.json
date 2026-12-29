@@ -1,0 +1,74 @@
+{
+  "class_name": "Urban Ecology",
+  "class_code": "ENST 184",
+  "semester": "Fall 2026",
+  "location": "ZHS 252",
+  "meetings": [
+    {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "start": "10:00",
+      "end": "11:20"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Midterm",
+      "weight": 20
+    },
+    {
+      "category": "Group Project",
+      "weight": 25
+    },
+    {
+      "category": "Field Notebook",
+      "weight": 15
+    },
+    {
+      "category": "Pop Quizzes",
+      "weight": 10
+    },
+    {
+      "category": "Section Participation",
+      "weight": 10
+    },
+    {
+      "category": "Final Exam",
+      "weight": 20
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Midterm",
+      "due_date": "2026-10-14",
+      "category": "Midterm"
+    },
+    {
+      "title": "Group Project",
+      "due_date": null,
+      "category": "Group Project"
+    },
+    {
+      "title": "Field Notebook",
+      "due_date": null,
+      "category": "Field Notebook"
+    },
+    {
+      "title": "Final Exam",
+      "due_date": null,
+      "category": "Final Exam"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Thursday",
+      "start": "14:00",
+      "end": "15:00"
+    }
+  ],
+  "optional_assignments": [
+    "Pop Quizzes"
+  ]
+}
