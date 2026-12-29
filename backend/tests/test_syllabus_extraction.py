@@ -54,7 +54,7 @@ class DueDateTest(unittest.TestCase):
 
 class PreviewTest(unittest.TestCase):
     def weights(self, unit, *numbers):
-        s = syllabus(grading_unit=unit, grade_weights=[{"category": f"C{i}", "weight": n} for i, n in enumerate(numbers)])
+        s = syllabus(grading_unit=unit, grade_weights=[{"category": f"C{i}", "weight": n, "times_due": None} for i, n in enumerate(numbers)])
         return [w["weight"] for w in to_preview(s)["grade_weights"]]
 
     def test_weights_become_percentages(self):
@@ -65,7 +65,7 @@ class PreviewTest(unittest.TestCase):
         self.assertEqual(self.weights("percent"), [])
 
     def merged(self, *weights):
-        s = syllabus(grade_weights=[{"category": c, "weight": w} for c, w in weights],
+        s = syllabus(grade_weights=[{"category": c, "weight": w, "times_due": None} for c, w in weights],
                      assignments=[work(c, category=c) for c, _ in weights])
         preview = to_preview(s)
         return [(w["category"], w["weight"]) for w in preview["grade_weights"]], [a["category"] for a in preview["assignments"]]
@@ -79,12 +79,27 @@ class PreviewTest(unittest.TestCase):
         weights = [("Midterm 1", 20), ("Midterm 2", 30), ("Project 1", 50)]
         self.assertEqual(self.merged(*weights), (weights, [c for c, _ in weights]))
 
+    def listed(self, assignments, **times_due):
+        weights = [{"category": c.replace("_", " "), "weight": 10, "times_due": n} for c, n in times_due.items()]
+        preview = to_preview(syllabus(grade_weights=weights, assignments=assignments))
+        return [(a["title"], a["due_date"], a["category"]) for a in preview["assignments"]]
+
+    def test_one_time_work_missing_from_the_assignments_is_added(self):
+        essay = work("Essay 1", category="Essays", due_date="2026-09-14")
+        self.assertEqual(self.listed([essay], Essays=2, Reading_Journal=1, Participation=0, Quizzes=None),
+                         [("Essay 1", "2026-09-14", "Essays"), ("Reading Journal", None, "Reading Journal")])
+
+    def test_work_that_is_already_listed_is_not_added_again(self):
+        self.assertEqual(len(self.listed([work("Midterm 1", category="Midterm")], Midterm=1)), 1)
+        # "Final" fits two categories, so it has none, but it may be either of them
+        self.assertEqual(len(self.listed([work("Final")], Final_Exam=1, Final_Project=1)), 1)
+
     def test_repeated_assignments(self):
         s = syllabus(assignments=[work("HW 1"), work("HW1", due_date="2026-09-11"), work("HW1", due_date="2026-09-11"), work("Essay")])
         self.assertEqual([(a["title"], a["due_date"]) for a in to_preview(s)["assignments"]], [("HW1", "2026-09-11"), ("Essay", None)])
 
     def category(self, title, category, *names):
-        s = syllabus(grade_weights=[{"category": n, "weight": 10} for n in names], assignments=[work(title, category=category)])
+        s = syllabus(grade_weights=[{"category": n, "weight": 10, "times_due": None} for n in names], assignments=[work(title, category=category)])
         return to_preview(s)["assignments"][0]["category"]
 
     def test_category_is_matched_despite_small_differences(self):

@@ -32,6 +32,7 @@ class Meeting(BaseModel):
 class GradeWeight(BaseModel):
     category: str = Field(description="The name as printed")
     weight: float = Field(description="The number printed in the syllabus: 25 for 25%, or 125 for 125 points")
+    times_due: int | None = Field(description="How many times students hand in, present or sit something for this category: 1 for a single paper, project, journal, presentation or exam, even if its date isn't set. 0 for ongoing ones such as participation or attendance. null if it isn't clear")
 
 
 class Assignment(BaseModel):
@@ -105,6 +106,15 @@ def extract_syllabus(document: bytes | str) -> dict:
 def to_preview(s: Syllabus) -> dict:
     weights = _percentages(s.grade_weights, s.grading_unit)
     weights, names = _merge_numbered(weights)
+    assignments = _without_repeats([
+        {
+            "title": a.title.strip(),
+            "due_date": _due_date(a, s),
+            "due_week": _due_week(a),
+            "category": _category(a, names),
+        }
+        for a in s.assignments if a.title.strip()
+    ])
     meetings = [m for m in s.meetings if m.days and _clock(m.start) and _clock(m.end)]
     return {
         "class_name": s.class_name,
@@ -113,15 +123,7 @@ def to_preview(s: Syllabus) -> dict:
         "meeting_times": "; ".join(_meeting_text(m) for m in meetings) or None,
         "semester": s.semester,
         "grade_weights": weights,
-        "assignments": _without_repeats([
-            {
-                "title": a.title.strip(),
-                "due_date": _due_date(a, s),
-                "due_week": _due_week(a),
-                "category": _category(a, names),
-            }
-            for a in s.assignments if a.title.strip()
-        ]),
+        "assignments": assignments + _unlisted(s.grade_weights, names, assignments),
         "office_hours": [
             {
                 "day": DAY_NAMES[WEEKDAYS.index(o.day)],
@@ -191,6 +193,23 @@ def _category(a: Assignment, names: dict[str, str]) -> str | None:
         if len(close) == 1:  # "Final" could be the final exam or the final project, so don't pick one
             return close.pop()
     return None
+
+
+def _unlisted(weights: list[GradeWeight], names: dict[str, str], assignments: list[dict]) -> list[dict]:
+    """One-time graded work, such as a term paper, that Gemini left out of the assignments.
+
+    That mostly happens when its date isn't set yet. It is worth part of the grade, so list it without a date.
+    """
+    used = {a["category"] for a in assignments}
+    unsorted = [_words(a["title"]) for a in assignments if a["category"] is None]
+    missing = []
+    for w in weights:
+        title = w.category.strip()
+        category, words = names.get(title.lower()), _words(title)
+        listed = category in used or any(t and (t <= words or t >= words) for t in unsorted)
+        if category and w.times_due == 1 and not listed:
+            missing.append({"title": title, "due_date": None, "due_week": None, "category": category})
+    return missing
 
 
 def _words(text: str | None) -> set[str]:
