@@ -11,7 +11,7 @@ A student productivity web app for USC students. Tracks classes, assignments, to
 | Frontend | React + Vite (JavaScript) — `frontend/` |
 | Backend | FastAPI (Python 3.14) — `backend/` |
 | Database + Auth | Supabase (Postgres + Google OAuth) |
-| AI | Gemini API (`gemini-2.5-flash-lite`) via `google-genai` |
+| AI | Gemini API (`gemini-2.5-flash-lite`; `gemini-3.5-flash-lite` for syllabi, set by `SYLLABUS_MODEL`) via `google-genai` |
 | PDF parsing | PyMuPDF (`fitz`) |
 | Drag-and-drop | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` |
 | Hosting | Vercel (frontend), Render (backend) |
