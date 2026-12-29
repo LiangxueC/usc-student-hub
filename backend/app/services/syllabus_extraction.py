@@ -117,7 +117,8 @@ def to_preview(s: Syllabus) -> dict:
             {
                 "title": a.title.strip(),
                 "due_date": _due_date(a, s),
-                "category": names.get((a.category or "").strip().lower()),
+                "due_week": _due_week(a),
+                "category": _category(a, names),
             }
             for a in s.assignments if a.title.strip()
         ]),
@@ -179,6 +180,24 @@ def _plural(name: str) -> str:
     return name if name.lower().endswith("s") else name + "s"
 
 
+def _category(a: Assignment, names: dict[str, str]) -> str | None:
+    """The grade category an assignment belongs to, allowing for "Midterms" or "Midterm 1" when it is "Midterm exam"."""
+    exact = names.get((a.category or "").strip().lower())
+    if exact:
+        return exact
+    for text in (a.category, a.title):
+        words = _words(text)
+        close = {c for name, c in names.items() if words and _words(name) and (words <= _words(name) or words >= _words(name))}
+        if len(close) == 1:  # "Final" could be the final exam or the final project, so don't pick one
+            return close.pop()
+    return None
+
+
+def _words(text: str | None) -> set[str]:
+    """Lowercase words without numbers or plural endings."""
+    return {re.sub(r"(?<=[^s])s$", "", re.sub(r"zzes$", "z", w)) for w in re.findall(r"[^\W\d_]+", (text or "").lower())}
+
+
 def _due_date(a: Assignment, s: Syllabus) -> str | None:
     due = _parse_date(a.due_date)
     if due is None and a.weekday:
@@ -190,6 +209,13 @@ def _due_date(a: Assignment, s: Syllabus) -> str | None:
             in_week = _in_term(in_week, s.semester)
             due = in_week + timedelta(days=WEEKDAYS.index(a.weekday) - in_week.weekday())
     return _in_term(due, s.semester).isoformat() if due else None
+
+
+def _due_week(a: Assignment) -> str | None:
+    """"Week 5, Wed", to show when the syllabus gives no date."""
+    if not a.week_number:
+        return None
+    return f"Week {a.week_number}" + (f", {a.weekday}" if a.weekday else "")
 
 
 def _in_term(d: date, semester: str | None) -> date:

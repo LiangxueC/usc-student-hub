@@ -10,7 +10,7 @@ python -m eval.run --runs 3   # repeat, because Gemini's answers vary
 ```
 
 Each PDF goes through the real `/upload-syllabus/` route, so the same command
-compares two branches. It lists every mistake, then a total per field:
+compares two branches, and `SYLLABUS_MODEL=... python -m eval.run` compares two Gemini models. It lists every mistake, then a total per field:
 
 - **Right**: found in the syllabus and extracted correctly.
 - **Made up**: extracted, but not in the syllabus.
@@ -18,10 +18,11 @@ compares two branches. It lists every mistake, then a total per field:
 
 ## Samples
 
-`samples/` holds eleven made-up syllabi, each aimed at one difficulty: `schedule_table`
+`samples/` holds thirteen made-up syllabi, each aimed at one difficulty: `schedule_table`
 (grid with empty cells), `week_numbers` ("Week 5, Wednesday"), `several_sections`
 (lecture, lab and discussion), `prose_only`, `points_based`, `readings` (dates that
 aren't assignments), `long_document` (over 50,000 characters) and `scanned` (no text layer).
+Three have calendar-style schedules: `day_grid`, `two_day_grid` and `month_calendar`.
 Two are held out, meaning the prompt was written without tuning on them: `split_table` and
 `undecided_dates`. If those score much worse than the rest, the prompt fits the samples, not syllabi.
 Edit `make_samples.py` to change them.

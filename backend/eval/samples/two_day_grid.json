@@ -1,0 +1,66 @@
+{
+  "class_name": "Games and Incentives",
+  "class_code": "ECON 186",
+  "semester": "Spring 2027",
+  "location": "KAP 156",
+  "meetings": [
+    {
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "start": "12:30",
+      "end": "13:50"
+    }
+  ],
+  "grade_weights": [
+    {
+      "category": "Homework",
+      "weight": 50
+    },
+    {
+      "category": "Exams",
+      "weight": 50
+    }
+  ],
+  "assignments": [
+    {
+      "title": "Homework 1",
+      "due_date": "2027-01-21",
+      "category": "Homework"
+    },
+    {
+      "title": "Homework 2",
+      "due_date": "2027-02-02",
+      "category": "Homework"
+    },
+    {
+      "title": "Exam 1",
+      "due_date": "2027-02-16",
+      "category": "Exams"
+    },
+    {
+      "title": "Homework 3",
+      "due_date": "2027-03-04",
+      "category": "Homework"
+    },
+    {
+      "title": "Homework 4",
+      "due_date": "2027-03-16",
+      "category": "Homework"
+    },
+    {
+      "title": "Exam 2",
+      "due_date": "2027-04-01",
+      "category": "Exams"
+    }
+  ],
+  "office_hours": [
+    {
+      "day": "Wednesday",
+      "start": "14:00",
+      "end": "15:00"
+    }
+  ],
+  "optional_assignments": []
+}

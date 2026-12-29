@@ -278,7 +278,7 @@ function PreviewModal({ initialData, saving, onConfirm, onDiscard, error }) {
                 {data.assignments.map((a, i) => (
                   <tr key={i}>
                     <td style={s.td}>{a.title}</td>
-                    <td style={s.td}>{a.due_date ?? "—"}</td>
+                    <td style={s.td}>{a.due_date ?? a.due_week ?? "—"}</td>
                     <td style={s.td}>{a.category ?? "—"}</td>
                   </tr>
                 ))}

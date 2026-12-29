@@ -144,7 +144,7 @@ export default function SyllabusSearch() {
                           <div key={i} style={s.asgRow}>
                             <span style={s.asgTitle}>{a.title}</span>
                             <span style={s.asgMeta}>
-                              {a.due_date && <span style={s.asgDue}>{a.due_date}</span>}
+                              {(a.due_date || a.due_week) && <span style={s.asgDue}>{a.due_date || a.due_week}</span>}
                               {a.category && <span style={s.asgCat}>{a.category}</span>}
                             </span>
                           </div>

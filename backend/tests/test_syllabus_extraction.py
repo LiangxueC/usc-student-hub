@@ -41,6 +41,11 @@ class DueDateTest(unittest.TestCase):
         self.assertIsNone(due(first="2026-08-24", week_number=5))
         self.assertIsNone(due(due_date="late October"))
 
+    def test_the_week_is_kept_for_when_there_is_no_date(self):
+        s = syllabus(assignments=[work("Midterm 1", week_number=5), work("Quiz", week_number=6, weekday="Wed"), work("Final")])
+        self.assertEqual([(a["due_date"], a["due_week"]) for a in to_preview(s)["assignments"]],
+                         [(None, "Week 5"), (None, "Week 6, Wed"), (None, None)])
+
     def test_wrong_year_is_corrected_from_the_semester(self):
         self.assertEqual(due(due_date="2024-09-14"), "2026-09-14")
         self.assertEqual(due(semester="Spring 2027", first="2025-01-11", week_number=2, weekday="Fri"), "2027-01-22")
@@ -78,10 +83,20 @@ class PreviewTest(unittest.TestCase):
         s = syllabus(assignments=[work("HW 1"), work("HW1", due_date="2026-09-11"), work("HW1", due_date="2026-09-11"), work("Essay")])
         self.assertEqual([(a["title"], a["due_date"]) for a in to_preview(s)["assignments"]], [("HW1", "2026-09-11"), ("Essay", None)])
 
-    def test_unknown_category_becomes_none(self):
-        s = syllabus(grade_weights=[{"category": "Homework", "weight": 100}],
-                     assignments=[work("A", category="homework"), work("B", category="Homeworks")])
-        self.assertEqual([a["category"] for a in to_preview(s)["assignments"]], ["Homework", None])
+    def category(self, title, category, *names):
+        s = syllabus(grade_weights=[{"category": n, "weight": 10} for n in names], assignments=[work(title, category=category)])
+        return to_preview(s)["assignments"][0]["category"]
+
+    def test_category_is_matched_despite_small_differences(self):
+        for title, category in [("A", "midterm EXAM"), ("A", "Midterms"), ("A", "Midterm 2"), ("Midterm 2", None)]:
+            with self.subTest(title=title, category=category):
+                self.assertEqual(self.category(title, category, "Homework", "Midterm exam", "Final exam"), "Midterm exam")
+        self.assertEqual(self.category("Quiz 1", None, "Quizzes", "Labs"), "Quizzes")
+
+    def test_unclear_category_becomes_none(self):
+        self.assertIsNone(self.category("Final", "Final", "Final exam", "Final project"))
+        self.assertIsNone(self.category("Essay", "Papers", "Homework", "Final exam"))
+        self.assertIsNone(self.category("Essay", None, "Homework"))
 
     def test_times_use_the_formats_the_calendar_reads(self):
         def meet(days, start, end):
